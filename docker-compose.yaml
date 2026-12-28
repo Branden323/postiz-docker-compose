@@ -3,7 +3,7 @@ services:
     # The AutoEdit fork of Postiz (github.com/Branden323/postiz-app, branch
     # autoedit, see its AUTOEDIT.md): adds the Editor page. To go back to stock
     # Postiz: ghcr.io/gitroomhq/postiz-app:latest
-    image: ghcr.io/branden323/postiz-app:autoedit-1b5c36b
+    image: ghcr.io/branden323/postiz-app:autoedit-72a8d74
     container_name: postiz
     restart: always
     environment:
