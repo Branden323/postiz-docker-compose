@@ -3,7 +3,7 @@ services:
     # The AutoEdit fork of Postiz (github.com/Branden323/postiz-app, branch
     # autoedit, see its AUTOEDIT.md): adds the Editor page. To go back to stock
     # Postiz: ghcr.io/gitroomhq/postiz-app:latest
-    image: ghcr.io/branden323/postiz-app:autoedit-bea8aeb
+    image: ghcr.io/branden323/postiz-app:autoedit-00378a3
     container_name: postiz
     restart: always
     environment:
@@ -128,6 +128,16 @@ services:
       traefik.http.routers.postiz.rule: 'Host(`${POSTIZ_DOMAIN}`)'
       traefik.http.routers.postiz.middlewares: postiz-headers
       traefik.http.services.postiz.loadbalancer.server.port: '5000'
+      traefik.http.routers.postiz.service: postiz
+      # MCP over OAuth (claude.ai / ChatGPT connectors): Postiz puts these at the
+      # site root, but self-hosted its backend lives under /api — send exactly
+      # these paths to the backend by adding the /api prefix.
+      traefik.http.routers.postiz-oauth.rule: 'Host(`${POSTIZ_DOMAIN}`) && (PathPrefix(`/.well-known/oauth-protected-resource`) || PathPrefix(`/.well-known/oauth-authorization-server`) || PathPrefix(`/.well-known/openid-configuration`) || PathPrefix(`/mcp-oauth`))'
+      traefik.http.routers.postiz-oauth.entrypoints: web
+      traefik.http.routers.postiz-oauth.priority: '100'
+      traefik.http.routers.postiz-oauth.service: postiz
+      traefik.http.routers.postiz-oauth.middlewares: postiz-api-prefix,postiz-headers
+      traefik.http.middlewares.postiz-api-prefix.addprefix.prefix: /api
       traefik.http.middlewares.postiz-headers.headers.stsSeconds: '31536000'
       traefik.http.middlewares.postiz-headers.headers.stsIncludeSubdomains: 'true'
       traefik.http.middlewares.postiz-headers.headers.forceSTSHeader: 'true'
